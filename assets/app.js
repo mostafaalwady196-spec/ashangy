@@ -441,6 +441,7 @@
     var h = location.hash || "#/";
     var go = function () {
       window.scrollTo(0, 0);
+      setBg(h.indexOf("#/subject/") === 0 ? h.split("/")[2] : "general");
       if (h.indexOf("#/subject/") === 0) {
         var sid = h.split("/")[2];
         viewSubject(sid); markNav(""); applySeo("subject", subj(sid));
@@ -455,6 +456,27 @@
     go();
   }
 
+
+  /* ---------- per-page background ---------- */
+  var BG_KEYS = { ris:1, ct:1, safety:1, contrast:1, maintenance:1, quality:1, biostats:1, marketing:1 };
+  function setBg(key) {
+    var img = document.getElementById("bgImg");
+    if (!img) return;
+    var k = BG_KEYS[key] ? key : "general";
+    var u = (window.__BASE__ || "") + "assets/bg/" + k + ".webp";
+    if (img.getAttribute("data-bg") === u) return;
+    img.setAttribute("data-bg", u);
+    var pre = new Image();
+    pre.onload = function () {
+      img.style.opacity = "0";
+      setTimeout(function () { img.style.backgroundImage = 'url("' + u + '")'; img.style.opacity = "1"; }, 120);
+    };
+    pre.onerror = function () {
+      img.style.backgroundImage = 'url("' + (window.__BASE__ || "") + 'assets/hero.jpg")';
+      img.style.opacity = "1";
+    };
+    pre.src = u;
+  }
 
   /* ---------- parallax ---------- */
   function parallax() {
