@@ -28,13 +28,13 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
   opacity:1;transition:opacity .35s ease;
   transform:translate3d(0,var(--py,0px),0) scale(1.06);
   will-change:transform;
-  filter:contrast(1.04) saturate(.85) brightness(.92);
+  filter:contrast(1.02) saturate(.78) brightness(.76) blur(1.6px);
 }
 .bg::after{
   content:"";position:absolute;inset:0;
   background:
     radial-gradient(120% 80% at 85% 0%,rgba(56,189,248,.16),transparent 55%),
-    linear-gradient(180deg,rgba(5,8,12,.28) 0%,rgba(5,8,12,.58) 38%,rgba(5,8,12,.86) 100%);
+    linear-gradient(180deg,rgba(5,8,12,.42) 0%,rgba(5,8,12,.66) 38%,rgba(5,8,12,.9) 100%);
 }
 
 /* ---------- nav ---------- */
