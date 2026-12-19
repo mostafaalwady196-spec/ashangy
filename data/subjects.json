@@ -1,0 +1,486 @@
+[
+ {
+  "id": "ris",
+  "code": "TRMI 303",
+  "ar": "نظام معلومات الأشعة",
+  "en": "Radiology Information System",
+  "inAmali": true,
+  "nazari": {
+   "lectures": [
+    {
+     "n": 1,
+     "file": "/media/j9j43vaz.pdf"
+    },
+    {
+     "n": 2,
+     "file": "/media/ze5fv6z2.pdf"
+    },
+    {
+     "n": 3,
+     "file": "/media/to5894jj.pdf"
+    },
+    {
+     "n": 4,
+     "file": "/media/132apks7.pdf"
+    },
+    {
+     "n": 5,
+     "topic": "Radiation",
+     "file": "/media/97qnejw3.pdf"
+    },
+    {
+     "n": 6,
+     "topic": "مراجعة 2026 بالإجابات",
+     "file": "/ris-6.pdf"
+    }
+   ],
+   "quizzes": [],
+   "explanations": [],
+   "videos": [
+    {
+     "title": "أنيميشن تكوّن الأشعة جوه الـ X-ray tube (المحاضرة التانية)",
+     "url": "https://pomf2.lain.la/f/pztbgad5.mp4"
+    }
+   ],
+   "extras": [
+    {
+     "title": "نوتس المحاضرات والـ PACS",
+     "key": "x:ris-notes1"
+    },
+    {
+     "title": "نوتس CR والفلوروسكوبي",
+     "key": "x:ris-notes2"
+    },
+    {
+     "title": "بنك أسئلة العملي - مراجعة عامة (37 سؤال بالإجابات)",
+     "key": "x:ris-practical-bank"
+    }
+   ]
+  },
+  "amali": {
+   "lectures": [],
+   "quizzes": [],
+   "explanations": [],
+   "videos": []
+  }
+ },
+ {
+  "id": "ct",
+  "code": "TRMI 301",
+  "ar": "تكنولوجيا الأشعة المقطعية ١",
+  "en": "CT Technology I",
+  "inAmali": true,
+  "nazari": {
+   "lectures": [
+    {
+     "n": 1,
+     "topic": "CT Principles",
+     "file": "/ct-1.pdf"
+    },
+    {
+     "n": 2,
+     "topic": "CT Angiography",
+     "file": "/media/p1u5le7s.pdf"
+    }
+   ],
+   "quizzes": [],
+   "explanations": [],
+   "videos": []
+  },
+  "amali": {
+   "lectures": [
+    {
+     "n": 1,
+     "topic": "Introduction and Device Types",
+     "file": "/ct-sec-1.pdf"
+    },
+    {
+     "n": 2,
+     "topic": "Paranasal Sinuses (PNS)",
+     "file": "/ct-sec-2.pdf"
+    },
+    {
+     "n": 3,
+     "topic": "Sella Turcica",
+     "file": "/ct-sec-3.pdf"
+    },
+    {
+     "n": 4,
+     "topic": "CT Angiography",
+     "file": "/ct-sec-4.pdf"
+    },
+    {
+     "n": 5,
+     "topic": "CT Brain",
+     "file": "/media/2ntc4nmi.pdf"
+    }
+   ],
+   "quizzes": [],
+   "explanations": [],
+   "videos": [],
+   "extras": [
+    {
+     "title": "نوتس سكشن ١",
+     "key": "x:ct-s1"
+    },
+    {
+     "title": "نوتس سكشن ٢",
+     "key": "x:ct-s2"
+    }
+   ]
+  }
+ },
+ {
+  "id": "safety",
+  "code": "TRMI 302",
+  "ar": "سلامة المرضى وإدارتها ١",
+  "en": "Patient Safety and Management I",
+  "inAmali": true,
+  "nazari": {
+   "lectures": [
+    {
+     "n": 1,
+     "file": "/safety-1.pdf"
+    },
+    {
+     "n": 2,
+     "file": "/safety-2.pdf"
+    },
+    {
+     "n": 3,
+     "topic": "Radiation safety",
+     "file": "/media/sgp5lpb2.pdf"
+    },
+    {
+     "n": 4,
+     "topic": "Radiation Protection and You",
+     "file": "/media/bu4mhb3s.pdf"
+    },
+    {
+     "n": 5,
+     "topic": "Patient Safety and Management",
+     "file": "/media/pyev5mt5.pdf"
+    },
+    {
+     "n": 6,
+     "topic": "RF Magnetic Field and Implants",
+     "file": "/safety-6.pdf"
+    },
+    {
+     "n": 7,
+     "topic": "Contrast Agent-Related Risks",
+     "file": "/safety-7.pdf"
+    },
+    {
+     "n": 8,
+     "topic": "Iodinated and Gadolinium CA Adverse Events",
+     "file": "/safety-8.pdf"
+    }
+   ],
+   "quizzes": [],
+   "explanations": [],
+   "videos": []
+  },
+  "amali": {
+   "lectures": [],
+   "quizzes": [],
+   "explanations": [],
+   "videos": []
+  }
+ },
+ {
+  "id": "contrast",
+  "code": "TRMI 304",
+  "ar": "وسائل التباين",
+  "en": "Contrast Media",
+  "inAmali": true,
+  "nazari": {
+   "lectures": [
+    {
+     "n": 1,
+     "file": "/contrast-1.pdf"
+    },
+    {
+     "n": 2,
+     "topic": "Radiographic Contrast Media",
+     "file": "/media/5t9g52tb.pdf"
+    }
+   ],
+   "quizzes": [],
+   "explanations": [],
+   "videos": [],
+   "extras": [
+    {
+     "title": "المنهج كامل - 173 صفحة",
+     "key": "contrast:nazari:full"
+    }
+   ]
+  },
+  "amali": {
+   "lectures": [
+    {
+     "n": 1,
+     "file": "/contrast-sec-1.pdf"
+    },
+    {
+     "n": 2,
+     "file": "/contrast-sec-2.pdf"
+    },
+    {
+     "n": 3,
+     "topic": "سكشن ٢-٣",
+     "file": "/contrast-sec-3.pdf"
+    },
+    {
+     "n": 4,
+     "topic": "Types of contrast media",
+     "video": "https://pomf2.lain.la/f/s1je0pcm.mp4"
+    },
+    {
+     "n": 5,
+     "topic": "CT liver and kidneys",
+     "video": "https://pomf2.lain.la/f/2car1pgd.mp4"
+    },
+    {
+     "n": 6,
+     "topic": "Barium sulphate",
+     "video": "https://pomf2.lain.la/f/wx5fqz1n.mp4"
+    },
+    {
+     "n": 7,
+     "topic": "Iodinated contrast media",
+     "video": "https://pomf2.lain.la/f/ov9hsp2a.mp4"
+    }
+   ],
+   "quizzes": [],
+   "explanations": [],
+   "videos": []
+  }
+ },
+ {
+  "id": "maintenance",
+  "code": "TRMI 305",
+  "ar": "صيانة الأجهزة الطبية في الأشعة",
+  "en": "Maintenance of Medical Equipment in Radiology",
+  "inAmali": true,
+  "nazari": {
+   "lectures": [
+    {
+     "n": 1,
+     "file": "/media/koqwqc73.pdf"
+    },
+    {
+     "n": 2,
+     "file": "/media/vyq60bhl.pdf"
+    },
+    {
+     "n": 3,
+     "topic": "Typical Equipment In Radiologic Technology",
+     "file": "/media/yg8flg56.pdf"
+    },
+    {
+     "n": 4,
+     "topic": "The Uses of Imaging Equipment",
+     "file": "/media/62bu4fyu.pdf"
+    },
+    {
+     "n": 5,
+     "topic": "The Uses of Imaging Equipment",
+     "file": "/media/4h9jyjvw.pdf"
+    },
+    {
+     "n": 6,
+     "topic": "Trusted Medical Equipment Manufacturers",
+     "file": "https://pomf2.lain.la/f/adslwrhc.pdf"
+    },
+    {
+     "n": 7,
+     "topic": "Handling Waste",
+     "file": "/media/e4warw7m.pdf"
+    },
+    {
+     "n": 8,
+     "topic": "Do and don't in Handling Waste",
+     "file": "/media/97feiz7l.pdf"
+    },
+    {
+     "n": 9,
+     "topic": "Care and Maintenance of Radiological Equipment",
+     "file": "/media/97feiz7l.pdf"
+    }
+   ],
+   "quizzes": [],
+   "explanations": [],
+   "videos": []
+  },
+  "amali": {
+   "lectures": [
+    {
+     "n": 1,
+     "file": "/media/xi00cloz.pdf"
+    },
+    {
+     "n": 2,
+     "file": "/media/p4p66h4s.pdf"
+    },
+    {
+     "n": 3,
+     "topic": "X-ray equipment care and maintenance",
+     "file": "/media/25gy0upr.pdf"
+    },
+    {
+     "n": 4,
+     "topic": "Troubleshooting X-ray machine",
+     "file": "/media/kentt1hb.pdf"
+    },
+    {
+     "n": 5,
+     "file": "/maintenance-sec-5.pdf"
+    },
+    {
+     "n": 6,
+     "topic": "Ultrasound machines maintenance",
+     "file": "/media/u40b45m0.pdf"
+    },
+    {
+     "n": 7,
+     "topic": "Troubleshooting Ultrasound machine",
+     "file": "/media/txxfkw0r.pdf"
+    },
+    {
+     "n": 8,
+     "topic": "Troubleshooting MRI machine",
+     "file": "/media/tyg9qep3.pdf"
+    },
+    {
+     "n": 9,
+     "topic": "Maintenance Best Practices for MRI Equipment"
+    }
+   ],
+   "quizzes": [],
+   "explanations": [],
+   "videos": []
+  }
+ },
+ {
+  "id": "quality",
+  "code": "TRMI 306",
+  "ar": "إدارة الجودة الشاملة في مجال الأشعة",
+  "en": "Total Quality Management in Radiology Field",
+  "inAmali": true,
+  "nazari": {
+   "lectures": [
+    {
+     "n": 1,
+     "file": "/quality-1.pdf"
+    },
+    {
+     "n": 2,
+     "file": "/quality-2.pdf"
+    },
+    {
+     "n": 3,
+     "file": "/quality-3.pdf"
+    }
+   ],
+   "quizzes": [],
+   "explanations": [],
+   "videos": [],
+   "extras": [
+    {
+     "title": "أسئلة المحاضرة الثالثة - TQMRF (بالإجابات)",
+     "key": "x:quality-l3-qa"
+    }
+   ]
+  },
+  "amali": {
+   "lectures": [],
+   "quizzes": [],
+   "explanations": [],
+   "videos": []
+  }
+ },
+ {
+  "id": "biostats",
+  "code": "اختياري",
+  "ar": "الإحصاء الحيوي",
+  "en": "Biostatistics",
+  "elective": true,
+  "inAmali": false,
+  "nazari": {
+   "lectures": [
+    {
+     "n": 1,
+     "topic": "Medical statistics (المحاضرات 1-3) - Prof. Nashwa Nabil",
+     "file": "/biostats-1.pdf"
+    },
+    {
+     "n": 4,
+     "topic": "Data collection",
+     "file": "/biostats-2.pdf"
+    },
+    {
+     "n": 5,
+     "topic": "Descriptive statistics - Prof. Nashwa Nabil",
+     "file": "/biostats-3.pdf"
+    },
+    {
+     "n": 6,
+     "topic": "Measures of dispersion - Prof. Nashwa Nabil",
+     "file": "/biostats-4.pdf"
+    },
+    {
+     "n": 7,
+     "topic": "The normal distribution curve - Prof. Nashwa Nabil",
+     "file": "/biostats-7.pdf"
+    }
+   ],
+   "quizzes": [],
+   "explanations": [],
+   "videos": []
+  },
+  "amali": {
+   "lectures": [],
+   "quizzes": [],
+   "explanations": [],
+   "videos": []
+  }
+ },
+ {
+  "id": "marketing",
+  "code": "اختياري",
+  "ar": "أساسيات التسويق",
+  "en": "Basics of Marketing",
+  "elective": true,
+  "inAmali": false,
+  "nazari": {
+   "lectures": [
+    {
+     "n": 1,
+     "topic": "Principles of Marketing - Dr Asmaa",
+     "file": "/marketing-1.pdf"
+    },
+    {
+     "n": 3,
+     "topic": "Marketing Research and Environmental Scanning (Chapter 3)",
+     "file": "/marketing-3.pdf"
+    }
+   ],
+   "quizzes": [],
+   "explanations": [],
+   "videos": [],
+   "extras": [
+    {
+     "title": "بنك أسئلة Marketing - الملف الأصلي",
+     "file": "/marketing-bank.pdf"
+    }
+   ]
+  },
+  "amali": {
+   "lectures": [],
+   "quizzes": [],
+   "explanations": [],
+   "videos": []
+  }
+ }
+]

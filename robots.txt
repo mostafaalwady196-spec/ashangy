@@ -1,0 +1,39 @@
+# أشعنجي (Ashangi) — robots.txt
+# https://mostafaalwady196-spec.github.io/ashangy
+# محركات البحث والزواحف: مسموح للبحث، وممنوع لروبوتات التدريب.
+
+User-agent: *
+Allow: /
+Disallow: /ashangy/dash-7k2m9
+Disallow: /seo-pages/
+
+# --- محركات البحث العامة ---
+User-agent: Googlebot
+User-agent: Googlebot-Image
+User-agent: Bingbot
+User-agent: DuckDuckBot
+User-agent: YandexBot
+Allow: /
+Disallow: /ashangy/dash-7k2m9
+Disallow: /seo-pages/
+
+# --- محركات البحث بالذكاء الاصطناعي (بتجيب الصفحة وبتذكر مصدرها) ---
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: Claude-SearchBot
+User-agent: Claude-User
+User-agent: PerplexityBot
+User-agent: Perplexity-User
+Allow: /
+Disallow: /ashangy/dash-7k2m9
+Disallow: /seo-pages/
+
+# --- روبوتات التدريب اللي بتنقل المحتوى (ممنوعة) ---
+User-agent: GPTBot
+User-agent: ClaudeBot
+User-agent: Google-Extended
+User-agent: CCBot
+User-agent: Applebot-Extended
+Disallow: /
+
+Sitemap: https://mostafaalwady196-spec.github.io/ashangy/sitemap.xml

@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>الصفحة مش موجودة | أشعنجي</title>
+<meta name="robots" content="noindex,follow">
+<meta name="theme-color" content="#0b1220">
+<style>
+  :root{--ink:#f2f7fc;--muted:#b6c9dc;--stroke:rgba(255,255,255,.2)}
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{min-height:100vh;display:grid;place-items:center;padding:24px;text-align:center;
+    font-family:"Segoe UI",Tahoma,system-ui,sans-serif;color:var(--ink);
+    background:#05080c url(../assets/hero.jpg) center 30%/cover no-repeat}
+  body:before{content:"";position:fixed;inset:0;background:linear-gradient(180deg,rgba(5,8,12,.72),rgba(5,8,12,.92))}
+  .box{position:relative;max-width:520px;padding:34px 26px;border-radius:22px;
+    background:rgba(255,255,255,.1);border:1px solid var(--stroke);backdrop-filter:blur(16px)}
+  .code{font-size:64px;font-weight:800;letter-spacing:-2px;line-height:1}
+  h1{margin-top:10px;font-size:26px;font-weight:800}
+  p{margin-top:12px;font-size:16px;line-height:1.8;color:var(--muted)}
+  a{display:inline-block;margin-top:22px;padding:13px 26px;border-radius:14px;background:#fff;color:#0b1220;
+    font-weight:800;font-size:16px;text-decoration:none}
+</style>
+</head>
+<body data-404>
+  <div class="box">
+    <div class="code">٤٠٤</div>
+    <h1>الصفحة مش موجودة</h1>
+    <p>اللينك اللي فتحته مش موجود أو اتنقل. ارجع للرئيسية وهتلاقي كل المواد.</p>
+    <a href="./">الرئيسية</a>
+  </div>
+<script>(function(){var p=location.pathname.split("/").filter(Boolean);var base=p.length?("/"+p[0]+"/"):"/";document.querySelectorAll("a[data-root],a[href=\"./\"]").forEach(function(a){a.setAttribute("href",base);});var b=document.querySelector(".box");if(b){b.style.backgroundImage="linear-gradient(rgba(5,8,12,.72),rgba(5,8,12,.92)),url("+base+"assets/hero.jpg)";}document.body.style.backgroundImage="linear-gradient(rgba(5,8,12,.72),rgba(5,8,12,.92)),url("+base+"assets/hero.jpg)";})();</script></body>
+</html>
