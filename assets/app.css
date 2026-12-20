@@ -428,3 +428,20 @@ html{overflow-x:hidden}
 .lec .t b{white-space:normal;overflow-wrap:break-word;word-break:normal}
 .lec .act{flex:1 1 100%;margin-inline-start:0;margin-top:8px;justify-content:flex-end}
 @media (max-width:560px){ .lec .act{justify-content:flex-start} }
+
+/* ---------- aud-float-v3: مشغل عائم زي تليجرام ---------- */
+.audbar{position:fixed;left:16px;bottom:96px;right:auto;top:auto;z-index:60;
+  display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:18px;
+  background:rgba(10,20,32,.95);border:1px solid rgba(255,255,255,.2);
+  box-shadow:0 14px 34px rgba(0,0,0,.5);backdrop-filter:blur(14px);
+  touch-action:none;user-select:none;cursor:grab;max-width:min(330px,calc(100vw - 32px))}
+.audbar.dragging{cursor:grabbing}
+.audgrip{font-size:15px;line-height:1;color:var(--muted);padding:0 2px}
+.audbar .audbtn{width:42px;height:42px;flex:0 0 42px;border-radius:50%;background:#fff;color:#062034;font-size:14px;font-weight:800;display:grid;place-items:center}
+.audmini,.audopen{width:26px;height:26px;border-radius:50%;background:rgba(255,255,255,.14);color:#fff;font-size:15px;line-height:1;display:grid;place-items:center;flex:0 0 26px}
+.audopen{display:none}
+.audbar.mini{width:62px;height:62px;padding:0;border-radius:50%;justify-content:center;gap:0}
+.audbar.mini .audgrip,.audbar.mini .audmid,.audbar.mini .audmini{display:none}
+.audbar.mini .audopen{display:grid;position:absolute;top:-6px;inset-inline-start:-6px;width:22px;height:22px;font-size:13px;background:rgba(56,189,248,.9);color:#04202f}
+.audbar.mini .audbtn{width:52px;height:52px;font-size:16px}
+@media (max-width:560px){ .audbar{max-width:calc(100vw - 24px)} .reader{padding-bottom:40px} }

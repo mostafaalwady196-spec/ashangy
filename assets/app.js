@@ -639,11 +639,14 @@
       var bar = document.createElement("div");
       bar.className = "audbar";
       bar.id = "audbar";
-      bar.innerHTML = '<button class="audbtn" id="audplay" aria-label="اسمع الشرح">▶</button>' +
+      bar.innerHTML = '<div class="audgrip" id="audgrip" aria-hidden="true">⠿</div>' +
+        '<button class="audbtn" id="audplay" aria-label="اسمع الشرح">▶</button>' +
         '<div class="audmid"><div class="audtitle">اسمع الشرح' + (a.mins ? ' · ' + a.mins + ' دقيقة' : '') + '</div>' +
         '<div class="audrow"><span id="audcur">0:00</span>' +
         '<input id="audseek" type="range" min="0" max="1000" value="0" aria-label="شريط التقدم">' +
-        '<span id="auddur">--:--</span></div></div>';
+        '<span id="auddur">--:--</span></div></div>' +
+        '<button class="audmini" id="audmini" aria-label="صغّر المشغّل" title="صغّر">–</button>' +
+        '<button class="audopen" id="audopen" aria-label="كبّر المشغّل" title="كبّر">+</button>';
       document.body.appendChild(bar);
       var el = new Audio();
       el.preload = "metadata";
@@ -664,6 +667,59 @@
       seek.addEventListener("input", function () {
         if (el.duration) el.currentTime = Number(seek.value) / 1000 * el.duration;
       });
+
+      /* --- عائم: سحب + تصغير زي تليجرام --- */
+      (function () {
+        var POS_KEY = "ashangy.audpos", MIN_KEY = "ashangy.audmin";
+        var st = {};
+        try { st = JSON.parse(localStorage.getItem(POS_KEY)) || {}; } catch (e) { st = {}; }
+        function clamp() {
+          var r = bar.getBoundingClientRect();
+          var maxX = Math.max(8, window.innerWidth - r.width - 8);
+          var maxY = Math.max(8, window.innerHeight - r.height - 8);
+          var x = Math.min(Math.max(8, st.x || 16), maxX);
+          var y = Math.min(Math.max(8, st.y || (window.innerHeight - r.height - 96)), maxY);
+          bar.style.left = x + "px"; bar.style.top = y + "px";
+          bar.style.bottom = "auto"; bar.style.right = "auto";
+          st.x = x; st.y = y;
+        }
+        clamp();
+        window.addEventListener("resize", clamp);
+        var wasMini = false;
+        try { wasMini = localStorage.getItem(MIN_KEY) === "1"; } catch (e) {}
+        if (wasMini) bar.classList.add("mini");
+        var miniBtn = bar.querySelector("#audmini"), openBtn = bar.querySelector("#audopen");
+        if (miniBtn) miniBtn.addEventListener("click", function (ev) {
+          ev.stopPropagation(); bar.classList.add("mini"); try { localStorage.setItem(MIN_KEY, "1"); } catch (e) {} clamp();
+        });
+        if (openBtn) openBtn.addEventListener("click", function (ev) {
+          ev.stopPropagation(); bar.classList.remove("mini"); try { localStorage.setItem(MIN_KEY, "0"); } catch (e) {} clamp();
+        });
+        var drag = null;
+        bar.addEventListener("pointerdown", function (ev) {
+          if (ev.target.closest("input,button")) return;
+          var r = bar.getBoundingClientRect();
+          drag = { dx: ev.clientX - r.left, dy: ev.clientY - r.top, moved: 0 };
+          bar.classList.add("dragging");
+          try { bar.setPointerCapture(ev.pointerId); } catch (e) {}
+        });
+        bar.addEventListener("pointermove", function (ev) {
+          if (!drag) return;
+          drag.moved++;
+          var w = bar.getBoundingClientRect().width, h = bar.getBoundingClientRect().height;
+          var x = Math.min(Math.max(8, ev.clientX - drag.dx), window.innerWidth - w - 8);
+          var y = Math.min(Math.max(8, ev.clientY - drag.dy), window.innerHeight - h - 8);
+          bar.style.left = x + "px"; bar.style.top = y + "px"; st.x = x; st.y = y;
+        });
+        function endDrag() {
+          if (!drag) return;
+          var moved = drag.moved; drag = null; bar.classList.remove("dragging");
+          try { localStorage.setItem(POS_KEY, JSON.stringify(st)); } catch (e) {}
+          if (moved < 3) { /* مقصود كضغطة على الجسم */ }
+        }
+        bar.addEventListener("pointerup", endDrag);
+        bar.addEventListener("pointercancel", endDrag);
+      })();
       if ("mediaSession" in navigator) {
         try {
           navigator.mediaSession.metadata = new window.MediaMetadata({
