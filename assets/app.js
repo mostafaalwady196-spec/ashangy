@@ -300,7 +300,8 @@
     var rows = ls.map(function (l, i) {
       var done = isDone(s.id, g, l.n);
       var acts = [];
-      if (l.file) acts.push('<a class="pill solid" target="_blank" rel="noopener" data-open="' + s.id + "|" + g + "|" + l.n + '" href="' + media(l.file) + '">المحاضرة</a>');
+      acts.push('<a class="pill solid" href="#/read/' + s.id + '/' + g + '/' + l.n + '">المحاضرة</a>');
+      if (l.file) acts.push('<a class="pill" target="_blank" rel="noopener" href="' + media(l.file) + '">PDF</a>');
       if (l.video) acts.push('<a class="pill" target="_blank" rel="noopener" href="' + media(l.video) + '">فيديو</a>');
       if (!acts.length) acts.push('<span class="pill">قريبًا</span>');
       return '<div class="lec' + (done ? " done" : "") + '" style="--i:' + i + '">' +
@@ -441,7 +442,12 @@
     var h = location.hash || "#/";
     var go = function () {
       window.scrollTo(0, 0);
+      if (h.indexOf("#/read/") !== 0) stopAudio();
       setBg(h.indexOf("#/subject/") === 0 ? h.split("/")[2] : "general");
+      if (h.indexOf("#/read/") === 0) {
+        var rp = h.split("/");
+        viewReader(rp[2], rp[3], rp[4]); markNav(""); return;
+      }
       if (h.indexOf("#/subject/") === 0) {
         var sid = h.split("/")[2];
         viewSubject(sid); markNav(""); applySeo("subject", subj(sid));
@@ -476,6 +482,159 @@
       img.style.opacity = "1";
     };
     pre.src = u;
+  }
+
+  /* ================= صفحة المحاضرة (سلايد + شرح + صوت) ================= */
+  var RD = { sid: null, g: null, n: null, audio: null, el: null, pages: 0 };
+  var AUDIO_BUILTIN = null, AUDIO_DB = null;
+
+  function rkey(sid, g, n) { return sid + ":" + g + ":" + n; }
+  function pad3(v) { var s = String(v); while (s.length < 3) s = "0" + s; return s; }
+  function slideUrl(sid, g, n, page) {
+    return (window.__BASE__ || "") + "assets/slides/" + sid + "-" + g + "-" + n + "/" + pad3(page) + ".webp";
+  }
+  function explainUrl(sid, g, n) {
+    return (window.__BASE__ || "") + "data/explain/" + sid + "-" + g + "-" + n + ".json";
+  }
+  function fmtTime(t) {
+    if (!isFinite(t) || t < 0) t = 0;
+    var m = Math.floor(t / 60), s = Math.floor(t % 60);
+    return m + ":" + (s < 10 ? "0" + s : s);
+  }
+
+  function loadAudioMap(cb) {
+    if (AUDIO_BUILTIN !== null) { cb(); return; }
+    var done = 0, need = 2;
+    function fin() { done++; if (done >= need) cb(); }
+    fetch((window.__BASE__ || "") + "data/audio.json").then(function (r) { return r.json(); })
+      .then(function (j) { AUDIO_BUILTIN = j || {}; }).catch(function () { AUDIO_BUILTIN = {}; }).then(fin);
+    fetch(SUPA_URL + "/rest/v1/content?select=id,kind,subject,payload&kind=eq.audio", {
+      headers: { apikey: SUPA_KEY, Authorization: "Bearer " + SUPA_KEY }
+    }).then(function (r) { return r.json(); })
+      .then(function (rows) { AUDIO_DB = Array.isArray(rows) ? rows : []; }).catch(function () { AUDIO_DB = []; }).then(fin);
+  }
+
+  function audioFor(sid, g, n) {
+    var k = rkey(sid, g, n);
+    var rows = AUDIO_DB || [];
+    for (var i = 0; i < rows.length; i++) {
+      var pl = rows[i].payload || {};
+      if (pl.key === k && pl.url) return { src: pl.url, mins: pl.mins || 0, custom: true };
+    }
+    if (AUDIO_BUILTIN && AUDIO_BUILTIN[k]) return AUDIO_BUILTIN[k];
+    return null;
+  }
+
+  function stopAudio() {
+    if (RD.el) { try { RD.el.pause(); } catch (e) {} RD.el = null; }
+    var bar = document.getElementById("audbar");
+    if (bar) bar.parentNode && bar.parentNode.removeChild(bar);
+  }
+
+  function viewReader(sid, g, n) {
+    var s = subj(sid);
+    if (!s) return viewHome();
+    var list = lectures(s, g) || [], l = null;
+    for (var i = 0; i < list.length; i++) if (String(list[i].n) === String(n)) l = list[i];
+    if (!l) { location.hash = "#/subject/" + sid; return; }
+    stopAudio();
+    RD = { sid: sid, g: g, n: Number(n), audio: null, el: null, pages: 0 };
+    var done = isDone(sid, g, l.n);
+    app.innerHTML = '<div class="view reader">' +
+      '<div class="crumb"><a href="#/subject/' + esc(sid) + '">' + esc(s.en) + '</a> <span>›</span> <span>' +
+        (g === "nazari" ? "نظري" : "عملي") + '</span> <span>›</span> <span>محاضرة ' + esc(l.n) + '</span></div>' +
+      '<div class="shead"><h1>' + esc(l.topic || ("محاضرة " + l.n)) + '</h1>' +
+        '<div class="en">' + esc(s.en) + ' · ' + esc(s.ar) + '</div></div>' +
+      '<div class="rd-tools">' +
+        (l.file ? '<a class="pill solid" target="_blank" rel="noopener" href="' + media(l.file) + '">ملف الـPDF</a>' : '') +
+        '<button class="pill" id="rd-done">' + (done ? "✓ خلصتها" : "علّمها خلصت") + '</button>' +
+        '<span class="rd-hint" id="rd-hint"></span>' +
+      '</div>' +
+      '<div id="rd-body"><div class="rd-load">بيحمّل المحاضرة…</div></div>' +
+      '</div>';
+    var bd = app.querySelector("#rd-done");
+    if (bd) bd.addEventListener("click", function () { markDone(sid, g, l.n, !isDone(sid, g, l.n)); viewReader(sid, g, l.n); });
+
+    fetch(explainUrl(sid, g, l.n)).then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (data) { renderReader(s, g, l, data); })
+      .catch(function () { renderReader(s, g, l, null); });
+  }
+
+  function renderReader(s, g, l, data) {
+    var body = document.getElementById("rd-body");
+    if (!body) return;
+    var slides = (data && data.slides) || [];
+    RD.pages = slides.length;
+    if (!slides.length) {
+      body.innerHTML = '<div class="rd-empty">الشرح المكتوب للمحاضرة دي لسه مش مرفوع. ' +
+        (l.file ? 'تقدر تفتح <a href="' + media(l.file) + '" target="_blank" rel="noopener">ملف الـPDF</a> لحد ما يترفع.' : "") + '</div>';
+      attachAudio(s, g, l);
+      return;
+    }
+    var html = slides.map(function (sl) {
+      var ar = (sl.ar || []).map(function (p) { return '<p class="sar">' + esc(p) + '</p>'; }).join("");
+      var en = (sl.en || []).map(function (p) { return '<p class="sen-p">' + esc(p) + '</p>'; }).join("");
+      var verb = (sl.verbatim || []).map(function (v) { return '<li>' + esc(v) + '</li>'; }).join("");
+      var img = '<img class="slide-img" loading="lazy" decoding="async" src="' + slideUrl(s.id, g, l.n, sl.n) +
+        '" alt="صفحة ' + esc(sl.n) + '">';
+      return '<figure class="slide" id="pg' + esc(sl.n) + '">' +
+        '<div class="slide-frame">' + img + '</div>' +
+        '<figcaption class="sbox">' +
+          '<div class="snum">صفحة ' + esc(sl.n) + (sl.title ? ' · ' + esc(sl.title) : '') + '</div>' +
+          (verb ? '<ul class="sverb">' + verb + '</ul>' : "") +
+          (ar || '<p class="sar">مفيش شرح مكتوب للصفحة دي.</p>') +
+          (en ? '<details class="sen"><summary>English explanation</summary>' + en + '</details>' : "") +
+        '</figcaption></figure>';
+    }).join("");
+    body.innerHTML = html;
+    var hint = document.getElementById("rd-hint");
+    if (hint) hint.textContent = slides.length + " صفحة";
+    attachAudio(s, g, l);
+  }
+
+  function attachAudio(s, g, l) {
+    loadAudioMap(function () {
+      var a = audioFor(s.id, g, l.n);
+      if (!a || !a.src) return;
+      var bar = document.createElement("div");
+      bar.className = "audbar";
+      bar.id = "audbar";
+      bar.innerHTML = '<button class="audbtn" id="audplay" aria-label="اسمع الشرح">▶</button>' +
+        '<div class="audmid"><div class="audtitle">اسمع الشرح' + (a.mins ? ' · ' + a.mins + ' دقيقة' : '') + '</div>' +
+        '<div class="audrow"><span id="audcur">0:00</span>' +
+        '<input id="audseek" type="range" min="0" max="1000" value="0" aria-label="شريط التقدم">' +
+        '<span id="auddur">--:--</span></div></div>';
+      document.body.appendChild(bar);
+      var el = new Audio();
+      el.preload = "metadata";
+      el.src = a.src;
+      RD.el = el; RD.audio = a;
+      var btn = bar.querySelector("#audplay"), seek = bar.querySelector("#audseek");
+      var cur = bar.querySelector("#audcur"), dur = bar.querySelector("#auddur");
+      btn.addEventListener("click", function () {
+        if (el.paused) { el.play().catch(function () {}); } else { el.pause(); }
+      });
+      el.addEventListener("play", function () { btn.textContent = "❚❚"; });
+      el.addEventListener("pause", function () { btn.textContent = "▶"; });
+      el.addEventListener("loadedmetadata", function () { dur.textContent = fmtTime(el.duration); });
+      el.addEventListener("timeupdate", function () {
+        cur.textContent = fmtTime(el.currentTime);
+        if (el.duration) seek.value = String(Math.round(el.currentTime / el.duration * 1000));
+      });
+      seek.addEventListener("input", function () {
+        if (el.duration) el.currentTime = Number(seek.value) / 1000 * el.duration;
+      });
+      if ("mediaSession" in navigator) {
+        try {
+          navigator.mediaSession.metadata = new window.MediaMetadata({
+            title: "اسمع الشرح · " + (l.topic || ("محاضرة " + l.n)),
+            artist: s.en, album: "أشعنجي"
+          });
+          navigator.mediaSession.setActionHandler("play", function () { el.play().catch(function () {}); });
+          navigator.mediaSession.setActionHandler("pause", function () { el.pause(); });
+        } catch (e) {}
+      }
+    });
   }
 
   /* ---------- parallax ---------- */
@@ -575,7 +734,7 @@
     var msg = ADM.error ? '<div class="anote bad">' + esc(errText(ADM.error)) + "</div>" :
       (ADM.msg ? '<div class="anote good">' + esc(ADM.msg) + "</div>" : "");
 
-    var kinds = [["announcement", "تصريح"], ["quiz-question", "سؤال"], ["video", "فيديو"], ["explanation", "شرح"]];
+    var kinds = [["announcement", "تصريح"], ["quiz-question", "سؤال"], ["video", "فيديو"], ["explanation", "شرح"], ["audio", "صوت"]];
     var subjOpts = (DATA || []).map(function (s) { return [s.id, s.en + " · " + s.ar]; });
 
     var form = "";
@@ -587,6 +746,18 @@
         adminField("الاختيار ١", "f_o1", "") + adminField("الاختيار ٢", "f_o2", "") +
         adminField("الاختيار ٣", "f_o3", "") + adminField("الاختيار ٤", "f_o4", "") +
         adminSelect("الاختيار الصح", "f_correct", [["0", "١"], ["1", "٢"], ["2", "٣"], ["3", "٤"]], "0");
+    } else if (ADM.kind === "audio") {
+      var lecOpts = [];
+      (DATA || []).forEach(function (s) {
+        ["nazari", "amali"].forEach(function (g) {
+          (lectures(s, g) || []).forEach(function (l) {
+            lecOpts.push([s.id + ":" + g + ":" + l.n, s.en + " · " + (g === "nazari" ? "نظري" : "عملي") + " · محاضرة " + l.n + (l.topic ? " — " + l.topic : "")]);
+          });
+        });
+      });
+      form = adminSelect("المحاضرة", "f_leckey", lecOpts, (lecOpts[0] ? lecOpts[0][0] : "")) +
+        adminField("لينك التسجيل الصوتي (mp3/m4a)", "f_url", "") +
+        adminField("المدة بالدقايق (اختياري)", "f_mins", "");
     } else if (ADM.kind === "video") {
       form = adminSelect("المادة", "f_subject", subjOpts, (DATA && DATA[0] ? DATA[0].id : "")) +
         adminField("عنوان الفيديو", "f_title", "") + adminField("لينك الفيديو", "f_url", "");
@@ -723,6 +894,11 @@
           correct: Number(val("f_correct") || 0)
         };
         if (!payload.question || payload.options.some(function (o) { return !o; })) return;
+      } else if (kind === "audio") {
+        var lk = val("f_leckey");
+        subject = lk.split(":")[0];
+        payload = { key: lk, subject: subject, subjectName: subjLabel(subject), url: val("f_url"), mins: Number(val("f_mins") || 0) };
+        if (!payload.url) return;
       } else if (kind === "video") {
         subject = val("f_subject");
         payload = { subject: subject, subjectName: subjLabel(subject), title: val("f_title"), url: val("f_url") };
