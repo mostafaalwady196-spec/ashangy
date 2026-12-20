@@ -302,6 +302,7 @@
       var acts = [];
       acts.push('<a class="pill solid" href="#/read/' + s.id + '/' + g + '/' + l.n + '">المحاضرة</a>');
       if (l.file) acts.push('<a class="pill" target="_blank" rel="noopener" href="' + media(l.file) + '">PDF</a>');
+      if (hasQuiz(s.id, g, l.n)) acts.push('<a class="pill" data-quiz="1" href="#/quiz/' + s.id + '/' + g + '/' + l.n + '">كويز</a>');
       if (l.video) acts.push('<a class="pill" target="_blank" rel="noopener" href="' + media(l.video) + '">فيديو</a>');
       if (!acts.length) acts.push('<span class="pill">قريبًا</span>');
       return '<div class="lec' + (done ? " done" : "") + '" style="--i:' + i + '">' +
@@ -311,6 +312,21 @@
         '<button class="pill" data-done="' + s.id + "|" + g + "|" + l.n + '">' + (done ? "✓" : "خلصت") + "</button></div></div>";
     }).join("");
 
+    var stt = subjectStats(s);
+    var strongLec = [], weakLec = stt.weakLec;
+    ["nazari", "amali"].forEach(function (gg) {
+      (lectures(s, gg) || []).forEach(function (l) {
+        var sc = scoreOf(s.id, gg, l.n);
+        if (sc && sc.last >= 80) strongLec.push({ topic: l.topic || ("محاضرة " + l.n), pct: sc.last });
+      });
+    });
+    var subDb = '<div class="sub-db">' +
+      "<div>خلّصت <b>" + stt.done + " من " + stt.total + "</b> محاضرة (" + stt.pctDone + "%)" +
+      (stt.avgQuiz === null ? "" : ' · متوسط الكويزات <b>' + stt.avgQuiz + "%</b>") + "</div>" +
+      (strongLec.length ? '<div class="strong">قوي في: ' + strongLec.slice(0, 4).map(function (x) { return esc(x.topic) + " (" + x.pct + "%)"; }).join(" · ") + "</div>" : "") +
+      (weakLec.length ? '<div class="weak">ضعيف في: ' + weakLec.slice(0, 4).map(function (x) { return esc(x.topic) + " (" + x.pct + "%)"; }).join(" · ") + "</div>" : "") +
+      (weakLec.length ? '<div>راجع من الأول: <b>' + weakLec.slice(0, 3).map(function (x) { return esc(x.topic); }).join(" · ") + "</b></div>" : "") +
+      "</div>";
     app.innerHTML = '<div class="view">' +
       '<div class="crumb"><a href="#/">الرئيسية</a> <span>›</span> <span>' + (g === "nazari" ? "نظري" : "عملي") + "</span></div>" +
       '<div class="shead"><h1>' + esc(s.en) + "</h1><div class=\"en\">" + esc(s.ar) + "</div>" +
@@ -322,6 +338,7 @@
       '<div class="meta" style="flex:0 0 220px"><div class="bar"><i style="width:' + p.pct + '%"></i></div>' +
       "<span>" + p.done + "/" + p.total + "</span></div>" +
       '<div class="tabs"><a class="on" href="#/subject/' + s.id + '">المحاضرات</a><a href="#/questions">أسئلة</a></div></div>' +
+      subDb +
       '<div class="lec-list">' + (rows || '<div class="empty">مفيش محاضرات في الجزء ده لسه.</div>') + "</div></div>";
     bind();
   }
@@ -329,7 +346,8 @@
   function viewPlan() {
     var o = overall();
     app.innerHTML = '<div class="view">' +
-      '<div class="shead"><h1>خطة المذاكرة</h1><div class="en">' + o.done + " من " + o.total + " محاضرة · " + o.pct + "%</div></div>" +
+      '<div class="shead"><h1>خطة المذاكرة</h1><div class="en">مستواك وتقدمك</div></div>' +
+      dashboardHTML() +
       '<div class="toolbar"><div class="tabs"><a href="#/">تقدمي</a><a class="on" href="#/plan">خطة</a><a href="#/questions">أسئلة</a></div></div>' +
       '<div class="grid">' + planCards(100) + "</div></div>";
     bind();
@@ -387,7 +405,15 @@
   }
 
   /* ---------- events ---------- */
+  var dbToggleBound = false;
   function bind() {
+    if (!dbToggleBound) {
+      dbToggleBound = true;
+      document.addEventListener("click", function (e) {
+        var t = e.target;
+        if (t && t.id === "db-toggle") { state.dbOpen = !state.dbOpen; viewPlan(); }
+      });
+    }
     var chg = app.querySelector("#chgname");
     if (chg) chg.addEventListener("click", function (e) { e.preventDefault(); askName(true); });
     app.querySelectorAll("[data-g]").forEach(function (b) {
@@ -444,6 +470,10 @@
       window.scrollTo(0, 0);
       if (h.indexOf("#/read/") !== 0) stopAudio();
       setBg(h.indexOf("#/subject/") === 0 ? h.split("/")[2] : "general");
+      if (h.indexOf("#/quiz/") === 0) {
+        var qp = h.split("/");
+        viewQuiz(qp[2], qp[3], qp[4]); markNav(""); return;
+      }
       if (h.indexOf("#/read/") === 0) {
         var rp = h.split("/");
         viewReader(rp[2], rp[3], rp[4]); markNav(""); return;
@@ -545,13 +575,23 @@
         (g === "nazari" ? "نظري" : "عملي") + '</span> <span>›</span> <span>محاضرة ' + esc(l.n) + '</span></div>' +
       '<div class="shead"><h1>' + esc(l.topic || ("محاضرة " + l.n)) + '</h1>' +
         '<div class="en">' + esc(s.en) + ' · ' + esc(s.ar) + '</div></div>' +
-      '<div class="rd-tools">' +
+      '<div class="rd-tools" id="rd-tools">' +
         (l.file ? '<a class="pill solid" target="_blank" rel="noopener" href="' + media(l.file) + '">ملف الـPDF</a>' : '') +
         '<button class="pill" id="rd-done">' + (done ? "✓ خلصتها" : "علّمها خلصت") + '</button>' +
         '<span class="rd-hint" id="rd-hint"></span>' +
       '</div>' +
       '<div id="rd-body"><div class="rd-load">بيحمّل المحاضرة…</div></div>' +
       '</div>';
+    loadQuizIndex(function () {
+      var tools = document.getElementById("rd-tools");
+      if (tools && hasQuiz(sid, g, l.n) && !tools.querySelector("#rd-quiz")) {
+        var qb = document.createElement("a");
+        qb.className = "pill solid"; qb.id = "rd-quiz";
+        qb.href = "#/quiz/" + sid + "/" + g + "/" + l.n;
+        qb.textContent = "كويز المحاضرة";
+        tools.appendChild(qb);
+      }
+    });
     var bd = app.querySelector("#rd-done");
     if (bd) bd.addEventListener("click", function () { markDone(sid, g, l.n, !isDone(sid, g, l.n)); viewReader(sid, g, l.n); });
 
@@ -635,6 +675,175 @@
         } catch (e) {}
       }
     });
+  }
+
+  /* ================= الكويزات + الداشبورد ================= */
+  var QZ = { sid: null, g: null, n: null, qs: null, i: 0, marks: [], key: null };
+  var QINDEX = null;
+
+  function qzKey(sid, g, n) { return sid + ":" + g + ":" + n; }
+  function quizUrl(sid, g, n) { return (window.__BASE__ || "") + "data/quizzes/" + sid + "-" + g + "-" + n + ".json"; }
+  function scores() { var s = store(); return s.scores || {}; }
+  function scoreOf(sid, g, n) { return scores()[qzKey(sid, g, n)] || null; }
+  function hasQuiz(sid, g, n) { return !!(QINDEX && QINDEX[qzKey(sid, g, n)]); }
+
+  function loadQuizIndex(cb) {
+    if (QINDEX !== null) { cb(); return; }
+    fetch((window.__BASE__ || "") + "data/quizzes/index.json").then(function (r) { return r.json(); })
+      .then(function (j) { QINDEX = j || {}; }).catch(function () { QINDEX = {}; }).then(cb);
+  }
+
+  function saveScore(sid, g, n, correct, total, wrong) {
+    var s = store(); s.scores = s.scores || {};
+    var k = qzKey(sid, g, n), prev = s.scores[k] || {};
+    var pct = total ? Math.round(correct / total * 100) : 0;
+    s.scores[k] = { best: Math.max(prev.best || 0, pct), last: pct, correct: correct, total: total, at: Date.now(), wrong: wrong || [] };
+    save(s);
+  }
+
+  function levelOf(pct) {
+    if (pct === null || pct === undefined) return { k: "none", t: "لسه", c: "gray" };
+    if (pct >= 80) return { k: "good", t: "قوي", c: "green" };
+    if (pct >= 60) return { k: "mid", t: "متوسط", c: "amber" };
+    return { k: "weak", t: "ضعيف", c: "red" };
+  }
+
+  function subjectStats(s) {
+    var out = { id: s.id, en: s.en, ar: s.ar, done: 0, total: 0, pcts: [], weakLec: [] };
+    ["nazari", "amali"].forEach(function (g) {
+      var ls = lectures(s, g) || [];
+      ls.forEach(function (l) {
+        out.total++;
+        if (isDone(s.id, g, l.n)) out.done++;
+        var sc = scoreOf(s.id, g, l.n);
+        if (sc) {
+          out.pcts.push(sc.last);
+          if (sc.last < 60) out.weakLec.push({ g: g, n: l.n, topic: l.topic || ("محاضرة " + l.n), pct: sc.last, wrong: sc.wrong || [] });
+        }
+      });
+    });
+    out.pctDone = out.total ? Math.round(out.done / out.total * 100) : 0;
+    out.avgQuiz = out.pcts.length ? Math.round(out.pcts.reduce(function (a, b) { return a + b; }, 0) / out.pcts.length) : null;
+    out.weakLec.sort(function (a, b) { return a.pct - b.pct; });
+    return out;
+  }
+
+  function dashboardHTML() {
+    var stats = (DATA || []).map(subjectStats);
+    var done = 0, total = 0;
+    stats.forEach(function (x) { done += x.done; total += x.total; });
+    var scored = stats.filter(function (x) { return x.avgQuiz !== null; });
+    var best = scored.slice().sort(function (a, b) { return b.avgQuiz - a.avgQuiz; })[0] || null;
+    var worst = scored.slice().sort(function (a, b) { return a.avgQuiz - b.avgQuiz; })[0] || null;
+    var last = getLast(), lastTxt = "";
+    if (last) {
+      var ls = subj(last.id), arr = ls ? lectures(ls, last.g) : [], l = null;
+      for (var i = 0; i < arr.length; i++) if (String(arr[i].n) === String(last.n)) l = arr[i];
+      lastTxt = (ls ? ls.en : "") + " · محاضرة " + last.n + (l && l.topic ? " — " + l.topic : "");
+    }
+    var line = function (x) {
+      if (x.avgQuiz === null) return '<div class="db-line"><b>' + esc(x.en) + '</b><span class="lv gray">لسه مفيش كويز</span></div>';
+      var lv = levelOf(x.avgQuiz);
+      return '<div class="db-line"><b>' + esc(x.en) + '</b><span class="lv ' + lv.c + '">' + lv.t + " · " + x.avgQuiz + "%</span></div>";
+    };
+    var msg = "";
+    if (best) msg += '<p class="db-say">مستواك حلو في <b>' + esc(best.en) + "</b>.</p>";
+    if (worst && worst !== best) msg += '<p class="db-say">محتاج تشتغل أكتر على <b>' + esc(worst.en) + "</b>.</p>";
+    if (!best) msg = '<p class="db-say">لسه مفيش نتايج كويزات. خلّص محاضرة واعمل الكويز بتاعها وأنا أقولك مستواك.</p>';
+    var cards = stats.map(function (x, i) {
+      var lv = levelOf(x.avgQuiz);
+      return '<a class="dbcard" style="--i:' + i + '" href="#/subject/' + x.id + '">' +
+        '<div class="dbcard-top"><h3>' + esc(x.en) + '</h3><span class="dot ' + lv.c + '"></span></div>' +
+        '<div class="ar">' + esc(x.ar) + '</div>' +
+        '<div class="bar"><i style="width:' + x.pctDone + '%"></i></div>' +
+        '<div class="dbcard-meta"><span>' + x.done + "/" + x.total + ' محاضرة</span>' +
+        '<span>كويز: ' + (x.avgQuiz === null ? "—" : x.avgQuiz + "%") + "</span></div></a>";
+    }).join("");
+    var pctAll = total ? Math.round(done / total * 100) : 0;
+    return '<div class="db">' +
+      '<div class="db-head">' +
+        '<div class="db-big"><b>' + done + "</b><span>من " + total + " محاضرة خلصتها</span></div>" +
+        '<div class="db-ring" style="--p:' + pctAll + '"><b>' + pctAll + "%</b></div>" +
+      "</div>" +
+      (lastTxt ? '<div class="db-last">آخر حاجة: <b>' + esc(lastTxt) + "</b></div>" : "") +
+      msg +
+      '<div style="margin-top:12px"><button class="btn small" id="db-toggle">' + (state.dbOpen ? "اقفل" : "اعرض المواد كلها") + "</button></div>" +
+      (state.dbOpen ? '<div class="dbgrid">' + cards + "</div>" : '<div class="db-mini">' + stats.map(line).join("") + "</div>") +
+      "</div>";
+  }
+
+  function viewQuiz(sid, g, n) {
+    var s = subj(sid);
+    if (!s) return viewHome();
+    var list = lectures(s, g) || [], l = null;
+    for (var i = 0; i < list.length; i++) if (String(list[i].n) === String(n)) l = list[i];
+    if (!l) { location.hash = "#/subject/" + sid; return; }
+    stopAudio();
+    QZ = { sid: sid, g: g, n: Number(n), qs: null, i: 0, marks: [], key: qzKey(sid, g, n) };
+    app.innerHTML = '<div class="view quiz">' +
+      '<div class="crumb"><a href="#/read/' + sid + "/" + g + "/" + n + '">المحاضرة</a> <span>›</span> <span>كويز</span></div>' +
+      '<div id="qz-body"><div class="rd-load">بيحمّل الكويز…</div></div></div>';
+    fetch(quizUrl(sid, g, n)).then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (qs) {
+        if (!qs || !qs.length) { document.getElementById("qz-body").innerHTML = '<div class="rd-empty">مفيش أسئلة للمحاضرة دي لسه.</div>'; return; }
+        QZ.qs = qs; QZ.marks = new Array(qs.length).fill(null);
+        renderQuizStep(s, l);
+      }).catch(function () { document.getElementById("qz-body").innerHTML = '<div class="rd-empty">حصلت مشكلة في تحميل الكويز.</div>'; });
+  }
+
+  function renderQuizStep(s, l) {
+    var body = document.getElementById("qz-body");
+    var q = QZ.qs[QZ.i];
+    var opts = (q.options || []).map(function (o, i) {
+      var cls = "qopt";
+      if (QZ.marks[QZ.i] !== null) {
+        if (i === q.correct) cls += " right";
+        else if (i === QZ.marks[QZ.i]) cls += " wrong";
+      }
+      return '<button class="' + cls + '" data-opt="' + i + '">' + esc(o) + "</button>";
+    }).join("");
+    var answered = QZ.marks[QZ.i] !== null;
+    body.innerHTML = '<div class="qhead"><span>سؤال ' + (QZ.i + 1) + " من " + QZ.qs.length + "</span>" +
+      "<span>" + esc(l.topic || ("محاضرة " + l.n)) + "</span></div>" +
+      '<div class="qbar"><i style="width:' + Math.round(QZ.i / QZ.qs.length * 100) + '%"></i></div>' +
+      '<div class="qtext">' + esc(q.q) + "</div>" +
+      '<div class="qopts">' + opts + "</div>" +
+      (answered ? '<div class="qfb">' + (QZ.marks[QZ.i] === q.correct ? "صح ✓" : "غلط — الصح: " + esc(q.options[q.correct])) + "</div>" : "") +
+      '<div class="qnav"><button class="btn primary" id="qnext"' + (answered ? "" : " disabled") + ">" +
+        (QZ.i + 1 < QZ.qs.length ? "التالي" : "شوف النتيجة") + "</button>" +
+        '<a class="btn small" href="#/read/' + s.id + "/" + QZ.g + "/" + QZ.n + '">ارجع للمحاضرة</a></div>';
+    body.querySelectorAll("[data-opt]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        if (QZ.marks[QZ.i] !== null) return;
+        QZ.marks[QZ.i] = Number(b.getAttribute("data-opt"));
+        renderQuizStep(s, l);
+      });
+    });
+    var nx = body.querySelector("#qnext");
+    if (nx) nx.addEventListener("click", function () {
+      if (QZ.i + 1 < QZ.qs.length) { QZ.i++; renderQuizStep(s, l); window.scrollTo(0, 0); }
+      else finishQuiz(s, l);
+    });
+  }
+
+  function finishQuiz(s, l) {
+    var correct = 0, wrong = [];
+    QZ.qs.forEach(function (q, i) {
+      if (QZ.marks[i] === q.correct) correct++;
+      else wrong.push(String(q.q || "").slice(0, 120));
+    });
+    saveScore(s.id, QZ.g, QZ.n, correct, QZ.qs.length, wrong);
+    var pct = Math.round(correct / QZ.qs.length * 100);
+    var lv = levelOf(pct);
+    document.getElementById("qz-body").innerHTML = '<div class="qres">' +
+      '<div class="qres-big"><b>' + pct + '%</b><span>' + correct + " من " + QZ.qs.length + " صح</span></div>" +
+      '<div class="qres-say">' + (pct >= 80 ? "تمام! مستواك في المحاضرة دي حلو." : pct >= 60 ? "ماشي، بس محتاج تراجع شوية." : "المحاضرة دي محتاجة مراجعة من الأول.") + "</div>" +
+      '<div class="qres-lv ' + lv.c + '">' + lv.t + "</div>" +
+      (wrong.length ? '<div class="qres-wrong"><b>راجع دي:</b><ul>' + wrong.slice(0, 8).map(function (w) { return "<li>" + esc(w) + "</li>"; }).join("") + "</ul></div>" : "") +
+      '<div class="qnav"><a class="btn primary" href="#/read/' + s.id + "/" + QZ.g + "/" + QZ.n + '">ارجع للمحاضرة</a>' +
+      '<button class="btn small" id="qagain">أعد الكويز</button><a class="btn small" href="#/plan">شوف مستواك</a></div></div>';
+    var ag = document.querySelector("#qagain");
+    if (ag) ag.addEventListener("click", function () { QZ.i = 0; QZ.marks = new Array(QZ.qs.length).fill(null); renderQuizStep(s, l); window.scrollTo(0, 0); });
   }
 
   /* ---------- parallax ---------- */
