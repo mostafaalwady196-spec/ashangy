@@ -536,7 +536,7 @@
     if (AUDIO_BUILTIN !== null) { cb(); return; }
     var done = 0, need = 2;
     function fin() { done++; if (done >= need) cb(); }
-    fetch((window.__BASE__ || "") + "data/audio.json").then(function (r) { return r.json(); })
+    fetch((window.__BASE__ || "") + "data/audio.json?v=2").then(function (r) { return r.json(); })
       .then(function (j) { AUDIO_BUILTIN = j || {}; }).catch(function () { AUDIO_BUILTIN = {}; }).then(fin);
     fetch(SUPA_URL + "/rest/v1/content?select=id,kind,subject,payload&kind=eq.audio", {
       headers: { apikey: SUPA_KEY, Authorization: "Bearer " + SUPA_KEY }
