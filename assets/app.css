@@ -421,3 +421,10 @@ html{overflow-x:hidden}
 .sub-db .strong{color:#86efac}
 
 .sub-db-h{font-size:12.5px;font-weight:800;letter-spacing:.2px;color:var(--sky-d);margin-bottom:6px}
+
+/* ---------- lec-fix-v2 ---------- */
+.lec{flex-wrap:wrap}
+.lec .t{flex:1 1 55%;min-width:0}
+.lec .t b{white-space:normal;overflow-wrap:break-word;word-break:normal}
+.lec .act{flex:1 1 100%;margin-inline-start:0;margin-top:8px;justify-content:flex-end}
+@media (max-width:560px){ .lec .act{justify-content:flex-start} }
