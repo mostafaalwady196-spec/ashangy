@@ -159,6 +159,9 @@ html{overflow-x:hidden}
   transition:transform .18s,box-shadow .18s,background .18s;
   animation:rise .45s both;animation-delay:calc(var(--i,0) * 35ms);
 }
+.lec{flex-wrap:wrap}
+.lec .t{flex:1 1 150px}
+.lec .act{flex:0 0 auto;margin-inline-start:auto}
 .lec:hover{transform:translateY(-2px);box-shadow:var(--shadow);background:rgba(255,255,255,.15)}
 .lec .n{
   width:38px;height:38px;flex:0 0 auto;border-radius:11px;display:grid;place-items:center;
@@ -166,7 +169,7 @@ html{overflow-x:hidden}
 }
 .lec.done .n{background:rgba(56,189,248,.24);border-color:rgba(56,189,248,.4);color:#eaf7ff}
 .lec .t{flex:1;min-width:0}
-.lec .t b{display:block;font-size:15.5px;font-weight:700;white-space:normal;overflow-wrap:anywhere;line-height:1.45}
+.lec .t b{display:block;font-size:15.5px;font-weight:700;white-space:normal;overflow-wrap:break-word;line-height:1.45}
 .lec .t small{color:var(--muted);font-size:12.5px}
 .lec .act{display:flex;gap:8px}
 .pill{
@@ -416,3 +419,5 @@ html{overflow-x:hidden}
 .sub-db b{color:#fff}
 .sub-db .weak{color:#fca5a5}
 .sub-db .strong{color:#86efac}
+
+.sub-db-h{font-size:12.5px;font-weight:800;letter-spacing:.2px;color:var(--sky-d);margin-bottom:6px}

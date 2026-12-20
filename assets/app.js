@@ -320,7 +320,7 @@
         if (sc && sc.last >= 80) strongLec.push({ topic: l.topic || ("محاضرة " + l.n), pct: sc.last });
       });
     });
-    var subDb = '<div class="sub-db">' +
+    var subDb = '<div class="sub-db"><div class="sub-db-h">مستواك في المادة</div>' +
       "<div>خلّصت <b>" + stt.done + " من " + stt.total + "</b> محاضرة (" + stt.pctDone + "%)" +
       (stt.avgQuiz === null ? "" : ' · متوسط الكويزات <b>' + stt.avgQuiz + "%</b>") + "</div>" +
       (strongLec.length ? '<div class="strong">قوي في: ' + strongLec.slice(0, 4).map(function (x) { return esc(x.topic) + " (" + x.pct + "%)"; }).join(" · ") + "</div>" : "") +
