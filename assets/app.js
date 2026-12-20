@@ -650,7 +650,7 @@
       document.body.appendChild(bar);
       var el = new Audio();
       el.preload = "metadata";
-      el.src = a.src;
+      el.src = /^https?:/i.test(a.src) ? a.src : (window.__BASE__ || "") + a.src;
       RD.el = el; RD.audio = a;
       var btn = bar.querySelector("#audplay"), seek = bar.querySelector("#audseek");
       var cur = bar.querySelector("#audcur"), dur = bar.querySelector("#auddur");
