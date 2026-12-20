@@ -166,7 +166,7 @@ html{overflow-x:hidden}
 }
 .lec.done .n{background:rgba(56,189,248,.24);border-color:rgba(56,189,248,.4);color:#eaf7ff}
 .lec .t{flex:1;min-width:0}
-.lec .t b{display:block;font-size:15.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lec .t b{display:block;font-size:15.5px;font-weight:700;white-space:normal;overflow-wrap:anywhere;line-height:1.45}
 .lec .t small{color:var(--muted);font-size:12.5px}
 .lec .act{display:flex;gap:8px}
 .pill{
