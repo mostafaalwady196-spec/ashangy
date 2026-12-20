@@ -747,9 +747,10 @@
       return '<div class="db-line"><b>' + esc(x.en) + '</b><span class="lv ' + lv.c + '">' + lv.t + " · " + x.avgQuiz + "%</span></div>";
     };
     var msg = "";
-    if (best) msg += '<p class="db-say">مستواك حلو في <b>' + esc(best.en) + "</b>.</p>";
-    if (worst && worst !== best) msg += '<p class="db-say">محتاج تشتغل أكتر على <b>' + esc(worst.en) + "</b>.</p>";
-    if (!best) msg = '<p class="db-say">لسه مفيش نتايج كويزات. خلّص محاضرة واعمل الكويز بتاعها وأنا أقولك مستواك.</p>';
+    if (best && best.avgQuiz >= 70) msg += '<p class="db-say">مستواك حلو في <b>' + esc(best.en) + "</b>.</p>";
+    var need = scored.filter(function (x) { return x.avgQuiz < 70; }).sort(function (a, b) { return a.avgQuiz - b.avgQuiz; });
+    if (need.length) msg += '<p class="db-say">محتاج تشتغل أكتر على <b>' + esc(need[0].en) + "</b>.</p>";
+    if (!scored.length) msg = '<p class="db-say">لسه مفيش نتايج كويزات. خلّص محاضرة واعمل الكويز بتاعها وأنا أقولك مستواك.</p>';
     var cards = stats.map(function (x, i) {
       var lv = levelOf(x.avgQuiz);
       return '<a class="dbcard" style="--i:' + i + '" href="#/subject/' + x.id + '">' +
