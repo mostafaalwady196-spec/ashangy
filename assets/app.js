@@ -189,7 +189,7 @@
       return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c];
     });
   }
-  function media(u) { return u && u.charAt(0) === "/" ? MEDIA + u : u; }
+  function media(u) { if (!u) return u; if (u.charAt(0) !== "/") return u; var b = u.split("/").pop(); return MEDIA + "/assets/files/" + b; }
 
   function ring(pct, size) {
     size = size || 64;
