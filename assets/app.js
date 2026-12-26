@@ -861,7 +861,7 @@
 
   function loadQuizIndex(cb) {
     if (QINDEX !== null) { cb(); return; }
-    fetch((window.__BASE__ || "") + "data/quizzes/index.json").then(function (r) { return r.json(); })
+    fetch((window.__BASE__ || "") + "data/quizzes/index.json?v=4").then(function (r) { return r.json(); })
       .then(function (j) { QINDEX = j || {}; }).catch(function () { QINDEX = {}; }).then(cb);
   }
 
@@ -1409,7 +1409,7 @@
 
   /* ---------- boot ---------- */
   Promise.all([
-    Promise.resolve(window.__SUBJECTS__ || fetch((window.__BASE__||"")+"data/subjects.json").then(function (r) { return r.json(); })),
+    Promise.resolve(window.__SUBJECTS__ || fetch((window.__BASE__||"")+"data/subjects.json?v=4").then(function (r) { return r.json(); })),
     new Promise(function (res) { loadVideoMap(function () { res(true); }); })
   ]).then(function (res) {
     var j = res[0];
