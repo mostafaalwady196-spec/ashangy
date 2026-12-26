@@ -445,3 +445,35 @@ html{overflow-x:hidden}
 .audbar.mini .audopen{display:grid;position:absolute;top:-6px;inset-inline-start:-6px;width:22px;height:22px;font-size:13px;background:rgba(56,189,248,.9);color:#04202f}
 .audbar.mini .audbtn{width:52px;height:52px;font-size:16px}
 @media (max-width:560px){ .audbar{max-width:calc(100vw - 24px)} .reader{padding-bottom:40px} }
+
+/* ---------- مشغّل الشرح (فيديو + صوت) ---------- */
+body.mopen{overflow:hidden}
+.mover{position:fixed;inset:0;z-index:90;background:rgba(4,12,22,.84);backdrop-filter:blur(8px);
+  display:flex;align-items:center;justify-content:center;padding:16px}
+.mpanel{width:min(920px,100%);max-height:94vh;overflow:auto;background:var(--glass);
+  border:1px solid var(--stroke);border-radius:18px;box-shadow:0 30px 80px rgba(0,0,0,.55)}
+.mhead{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:14px 16px;
+  border-bottom:1px solid rgba(255,255,255,.1)}
+.mtitle b{display:block;font-size:15.5px;line-height:1.4}
+.mtitle small{color:var(--muted);font-size:12px}
+.mclose{width:34px;height:34px;flex:0 0 34px;border-radius:10px;border:1px solid var(--stroke);
+  background:rgba(255,255,255,.08);color:var(--ink);font-size:15px;font-weight:800;display:grid;place-items:center}
+.mclose:hover{background:rgba(255,255,255,.18)}
+.mtabs{display:flex;gap:8px;padding:12px 16px 0}
+.mtab{font-size:12.5px;font-weight:700;padding:7px 12px;border-radius:9px;border:1px solid var(--stroke);
+  color:var(--ink-2);background:rgba(255,255,255,.06);transition:.18s}
+.mtab.on{background:#fff;color:#062034;border-color:transparent}
+.mbody{padding:12px 16px 16px}
+.mbody video{width:100%;max-height:62vh;border-radius:12px;background:#000;display:block}
+.mparts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.mpart{font-size:12.5px;font-weight:700;padding:7px 12px;border-radius:9px;border:1px solid var(--stroke);
+  color:var(--ink-2);background:rgba(255,255,255,.06)}
+.mpart.on{background:#fff;color:#062034;border-color:transparent}
+.maudio{padding-top:4px}
+.maudnote{font-size:13px;color:var(--muted);margin-bottom:8px}
+.maudio audio{width:100%}
+@media(max-width:560px){
+  .mover{padding:8px}
+  .mbody video{max-height:46vh}
+  .mtitle b{font-size:14px}
+}

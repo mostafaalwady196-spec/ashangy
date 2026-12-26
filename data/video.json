@@ -1,0 +1,47 @@
+{
+ "ct:nazari:1": {
+  "mins": 29,
+  "parts": [
+   {
+    "t": "",
+    "u": "assets/video/ct-nazari-1.mp4"
+   }
+  ]
+ },
+ "ct:nazari:2": {
+  "mins": 9,
+  "parts": [
+   {
+    "t": "",
+    "u": "assets/video/ct-nazari-2.mp4"
+   }
+  ]
+ },
+ "ct:nazari:3": {
+  "mins": 10,
+  "parts": [
+   {
+    "t": "",
+    "u": "assets/video/ct-nazari-3.mp4"
+   }
+  ]
+ },
+ "ct:nazari:4": {
+  "mins": 12,
+  "parts": [
+   {
+    "t": "",
+    "u": "assets/video/ct-nazari-4.mp4"
+   }
+  ]
+ },
+ "ct:nazari:5": {
+  "mins": 7,
+  "parts": [
+   {
+    "t": "",
+    "u": "assets/video/ct-nazari-5.mp4"
+   }
+  ]
+ }
+}

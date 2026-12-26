@@ -303,7 +303,7 @@
       acts.push('<a class="pill solid" href="#/read/' + s.id + '/' + g + '/' + l.n + '">المحاضرة</a>');
       if (l.file) acts.push('<a class="pill" target="_blank" rel="noopener" href="' + media(l.file) + '">PDF</a>');
       if (hasQuiz(s.id, g, l.n)) acts.push('<a class="pill" data-quiz="1" href="#/quiz/' + s.id + '/' + g + '/' + l.n + '">كويز</a>');
-      if (l.video) acts.push('<a class="pill" target="_blank" rel="noopener" href="' + media(l.video) + '">فيديو</a>');
+      if (videoFor(s.id, g, l.n)) acts.push('<button class="pill" data-vid="' + s.id + '|' + g + '|' + l.n + '">الفيديو</button>');
       if (!acts.length) acts.push('<span class="pill">قريبًا</span>');
       return '<div class="lec' + (done ? " done" : "") + '" style="--i:' + i + '">' +
         '<div class="n">' + l.n + "</div>" +
@@ -518,6 +518,110 @@
   var RD = { sid: null, g: null, n: null, audio: null, el: null, pages: 0 };
   var AUDIO_BUILTIN = null, AUDIO_DB = null;
 
+  /* ---------- فيديو الشرح لكل محاضرة ---------- */
+  var VIDEO_MAP = null;
+  function loadVideoMap(cb) {
+    if (VIDEO_MAP !== null) { if (cb) cb(); return; }
+    fetch((window.__BASE__ || "") + "data/video.json?v=1").then(function (r) { return r.json(); })
+      .then(function (j) { VIDEO_MAP = j || {}; }).catch(function () { VIDEO_MAP = {}; })
+      .then(function () { if (cb) cb(); });
+  }
+  function vurl(u) { return /^https?:/i.test(u) ? u : (window.__BASE__ || "") + u; }
+  function videoFor(sid, g, n) {
+    var k = sid + ":" + g + ":" + n;
+    var v = VIDEO_MAP && VIDEO_MAP[k];
+    if (v && v.parts && v.parts.length) return v;
+    var s = subj(sid), l = null;
+    if (s) {
+      var ls = lectures(s, g) || [];
+      for (var i = 0; i < ls.length; i++) if (String(ls[i].n) === String(n)) l = ls[i];
+    }
+    if (l && l.video) return { mins: 0, parts: [{ t: "", u: l.video }] };
+    return null;
+  }
+
+  /* ---------- مشغّل الشرح: فيديو + صوت في نفس المكان ---------- */
+  function closePlayer() {
+    var ov = document.getElementById("mover");
+    if (!ov) return;
+    var v = ov.querySelector("video"), a = ov.querySelector("audio");
+    if (v) { try { v.pause(); } catch (e) {} v.removeAttribute("src"); }
+    if (a) { try { a.pause(); } catch (e) {} }
+    if (ov.parentNode) ov.parentNode.removeChild(ov);
+    document.body.classList.remove("mopen");
+  }
+  function openPlayer(sid, g, n) {
+    var s = subj(sid);
+    var v = videoFor(sid, g, n);
+    if (!s || !v) return;
+    closePlayer();
+    loadAudioMap(function () {
+      var a = audioFor(sid, g, n);
+      var l = null, ls = lectures(s, g) || [];
+      for (var i = 0; i < ls.length; i++) if (String(ls[i].n) === String(n)) l = ls[i];
+      var title = (l && l.topic) ? l.topic : ("محاضرة " + n);
+      var parts = v.parts || [];
+      var partsHtml = parts.length > 1
+        ? '<div class="mparts">' + parts.map(function (pt, i) {
+            return '<button class="mpart' + (i === 0 ? " on" : "") + '" data-p="' + i + '">' +
+              esc(pt.t || ("جزء " + (i + 1))) + '</button>';
+          }).join("") + '</div>'
+        : '';
+      var tabs = '<button class="mtab on" data-mt="v">الفيديو</button>' +
+        (a ? '<button class="mtab" data-mt="a">اسمع الشرح</button>' : '');
+      var html = '<div class="mover" id="mover"><div class="mpanel" role="dialog" aria-modal="true" aria-label="شرح المحاضرة">' +
+        '<div class="mhead"><div class="mtitle"><b>' + esc(title) + '</b><small>' + esc(s.en) + ' · ' +
+          (g === "nazari" ? "نظري" : "عملي") + '</small></div>' +
+          '<button class="mclose" id="mclose" aria-label="اقفل">✕</button></div>' +
+        '<div class="mtabs">' + tabs + '</div>' +
+        '<div class="mbody">' +
+          '<video id="mvid" controls playsinline preload="metadata" src="' + vurl(parts[0].u) + '"></video>' +
+          partsHtml +
+          (a ? '<div class="maudio" hidden><div class="maudnote">النسخة الصوتية من نفس الشرح' +
+            (a.mins ? ' · ' + a.mins + ' دقيقة' : '') + '</div>' +
+            '<audio id="maud" controls preload="none" src="' + vurl(a.src) + '"></audio></div>' : '') +
+        '</div>' +
+      '</div></div>';
+      var wrap = document.createElement("div");
+      wrap.innerHTML = html;
+      document.body.appendChild(wrap.firstChild);
+      document.body.classList.add("mopen");
+      var ov = document.getElementById("mover");
+      var vid = ov.querySelector("#mvid");
+      var aud = ov.querySelector("#maud");
+      function stopAll() { try { vid.pause(); } catch (e) {} if (aud) { try { aud.pause(); } catch (e) {} } }
+      ov.querySelector("#mclose").addEventListener("click", function () { stopAll(); closePlayer(); });
+      ov.addEventListener("click", function (e) { if (e.target === ov) { stopAll(); closePlayer(); } });
+      ov.querySelectorAll(".mtab").forEach(function (b) {
+        b.addEventListener("click", function () {
+          var t = b.getAttribute("data-mt");
+          ov.querySelectorAll(".mtab").forEach(function (x) { x.classList.toggle("on", x === b); });
+          var abox = ov.querySelector(".maudio");
+          if (t === "a" && aud) { try { vid.pause(); } catch (e) {} abox.hidden = false; vid.hidden = true; }
+          else { if (aud) { try { aud.pause(); } catch (e) {} } abox.hidden = true; vid.hidden = false; }
+        });
+      });
+      ov.querySelectorAll(".mpart").forEach(function (b) {
+        b.addEventListener("click", function () {
+          var i = Number(b.getAttribute("data-p")) || 0;
+          ov.querySelectorAll(".mpart").forEach(function (x) { x.classList.toggle("on", x === b); });
+          vid.src = vurl(parts[i].u);
+          vid.play().catch(function () {});
+        });
+      });
+      document.addEventListener("keydown", function esc(ev) {
+        if (ev.key === "Escape") { stopAll(); closePlayer(); document.removeEventListener("keydown", esc); }
+      });
+    });
+  }
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest ? e.target.closest("[data-vid]") : null;
+    if (!b) return;
+    e.preventDefault();
+    var p = b.getAttribute("data-vid").split("|");
+    openPlayer(p[0], p[1], p[2]);
+  });
+
   function rkey(sid, g, n) { return sid + ":" + g + ":" + n; }
   function pad3(v) { var s = String(v); while (s.length < 3) s = "0" + s; return s; }
   function slideUrl(sid, g, n, page) {
@@ -578,6 +682,7 @@
       '<div class="rd-tools" id="rd-tools">' +
         (l.file ? '<a class="pill solid" target="_blank" rel="noopener" href="' + media(l.file) + '">ملف الـPDF</a>' : '') +
         '<button class="pill" id="rd-done">' + (done ? "✓ خلصتها" : "علّمها خلصت") + '</button>' +
+        '<button class="pill" id="rd-audio" hidden>اسمع الشرح</button>' +
         '<span class="rd-hint" id="rd-hint"></span>' +
       '</div>' +
       '<div id="rd-body"><div class="rd-load">بيحمّل المحاضرة…</div></div>' +
@@ -594,6 +699,16 @@
     });
     var bd = app.querySelector("#rd-done");
     if (bd) bd.addEventListener("click", function () { markDone(sid, g, l.n, !isDone(sid, g, l.n)); viewReader(sid, g, l.n); });
+    loadAudioMap(function () {
+      var a0 = audioFor(sid, g, l.n);
+      var ab = app.querySelector("#rd-audio");
+      if (!a0 || !a0.src || !ab) return;
+      ab.hidden = false;
+      ab.addEventListener("click", function () {
+        if (RD.play) { RD.play(); return; }
+        setTimeout(function () { if (RD.play) RD.play(); }, 400);
+      });
+    });
 
     fetch(explainUrl(sid, g, l.n)).then(function (r) { return r.ok ? r.json() : null; })
       .then(function (data) { renderReader(s, g, l, data); })
@@ -657,6 +772,7 @@
       btn.addEventListener("click", function () {
         if (el.paused) { el.play().catch(function () {}); } else { el.pause(); }
       });
+      RD.play = function () { el.play().catch(function () {}); if (bar.classList.contains("mini")) { bar.classList.remove("mini"); } };
       el.addEventListener("play", function () { btn.textContent = "❚❚"; });
       el.addEventListener("pause", function () { btn.textContent = "▶"; });
       el.addEventListener("loadedmetadata", function () { dur.textContent = fmtTime(el.duration); });
@@ -1292,7 +1408,11 @@
   }
 
   /* ---------- boot ---------- */
-  Promise.resolve(window.__SUBJECTS__ || fetch((window.__BASE__||"")+"data/subjects.json").then(function (r) { return r.json(); })).then(function (j) {
+  Promise.all([
+    Promise.resolve(window.__SUBJECTS__ || fetch((window.__BASE__||"")+"data/subjects.json").then(function (r) { return r.json(); })),
+    new Promise(function (res) { loadVideoMap(function () { res(true); }); })
+  ]).then(function (res) {
+    var j = res[0];
     DATA = j;
     var s = store();
     if (s.group) state.group = s.group;

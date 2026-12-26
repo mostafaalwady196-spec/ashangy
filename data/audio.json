@@ -1,7 +1,13 @@
 {
  "ct:nazari:1": {
-  "src": "https://pomf2.lain.la/f/9b2utg67.m4a",
-  "mins": 81
+  "src": "assets/audio/ct-nazari-1.mp3",
+  "mins": 29,
+  "extras": [
+   {
+    "src": "https://pomf2.lain.la/f/9b2utg67.m4a",
+    "label": "الشرح الصوتي القديم (٨١ دقيقة)"
+   }
+  ]
  },
  "safety:nazari:1": {
   "src": "https://pomf2.lain.la/f/s674zku7.m4a",
@@ -93,7 +99,25 @@
   ]
  },
  "ct:nazari:2": {
-  "src": "assets/audio/ct2-sharh.mp3",
-  "mins": 26
+  "src": "assets/audio/ct-nazari-2.mp3",
+  "mins": 9,
+  "extras": [
+   {
+    "src": "assets/audio/ct2-sharh.mp3",
+    "label": "شرح CT Angiography الصوتي (٢٦ دقيقة)"
+   }
+  ]
+ },
+ "ct:nazari:3": {
+  "src": "assets/audio/ct-nazari-3.mp3",
+  "mins": 10
+ },
+ "ct:nazari:4": {
+  "src": "assets/audio/ct-nazari-4.mp3",
+  "mins": 12
+ },
+ "ct:nazari:5": {
+  "src": "assets/audio/ct-nazari-5.mp3",
+  "mins": 7
  }
 }

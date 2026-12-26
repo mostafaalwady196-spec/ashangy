@@ -74,13 +74,24 @@
    "lectures": [
     {
      "n": 1,
-     "topic": "CT Principles",
+     "topic": "Principles and Technique",
      "file": "/ct-1.pdf"
     },
     {
      "n": 2,
-     "topic": "CT Angiography",
-     "file": "/media/p1u5le7s.pdf"
+     "topic": "CT Brain (PNS and Sella)"
+    },
+    {
+     "n": 3,
+     "topic": "Imaging of the Cervical Spine"
+    },
+    {
+     "n": 4,
+     "topic": "Imaging of the Dorsal and Lumbar Spine"
+    },
+    {
+     "n": 5,
+     "topic": "Chest CT Techniques"
     }
    ],
    "quizzes": [],
