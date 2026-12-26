@@ -579,7 +579,7 @@
           partsHtml +
           (a ? '<div class="maudio" hidden><div class="maudnote">النسخة الصوتية من نفس الشرح' +
             (a.mins ? ' · ' + a.mins + ' دقيقة' : '') + '</div>' +
-            '<audio id="maud" controls preload="none" src="' + vurl(a.src) + '"></audio></div>' : '') +
+            '<audio id="maud" controls preload="metadata" src="' + vurl(a.src) + '"></audio></div>' : '') +
         '</div>' +
       '</div></div>';
       var wrap = document.createElement("div");
