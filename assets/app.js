@@ -522,7 +522,7 @@
   var VIDEO_MAP = null;
   function loadVideoMap(cb) {
     if (VIDEO_MAP !== null) { if (cb) cb(); return; }
-    fetch((window.__BASE__ || "") + "data/video.json?v=1").then(function (r) { return r.json(); })
+    fetch((window.__BASE__ || "") + "data/video.json?v=2").then(function (r) { return r.json(); })
       .then(function (j) { VIDEO_MAP = j || {}; }).catch(function () { VIDEO_MAP = {}; })
       .then(function () { if (cb) cb(); });
   }
