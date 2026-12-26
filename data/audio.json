@@ -119,5 +119,157 @@
  "ct:nazari:5": {
   "src": "assets/audio/ct-nazari-5.mp3",
   "mins": 7
+ },
+ "contrast:amali:1": {
+  "src": "assets/audio/contrast-amali-1.mp3",
+  "mins": 10
+ },
+ "contrast:amali:2": {
+  "src": "assets/audio/contrast-amali-2.mp3",
+  "mins": 3
+ },
+ "contrast:amali:3": {
+  "src": "assets/audio/contrast-amali-3.mp3",
+  "mins": 15
+ },
+ "contrast:amali:4": {
+  "src": "assets/audio/contrast-amali-4.mp3",
+  "mins": 23
+ },
+ "contrast:amali:5": {
+  "src": "assets/audio/contrast-amali-5.mp3",
+  "mins": 9
+ },
+ "contrast:amali:6": {
+  "src": "assets/audio/contrast-amali-6.mp3",
+  "mins": 17
+ },
+ "contrast:amali:7": {
+  "src": "assets/audio/contrast-amali-7.mp3",
+  "mins": 14
+ },
+ "ct:amali:1": {
+  "src": "assets/audio/ct-amali-1.mp3",
+  "mins": 26
+ },
+ "ct:amali:2": {
+  "src": "assets/audio/ct-amali-2.mp3",
+  "mins": 21
+ },
+ "ct:amali:3": {
+  "src": "assets/audio/ct-amali-3.mp3",
+  "mins": 10
+ },
+ "ct:amali:4": {
+  "src": "assets/audio/ct-amali-4.mp3",
+  "mins": 28
+ },
+ "ct:amali:5": {
+  "src": "assets/audio/ct-amali-5.mp3",
+  "mins": 29
+ },
+ "maintenance:amali:1": {
+  "src": "assets/audio/maintenance-amali-1.mp3",
+  "mins": 29
+ },
+ "maintenance:amali:2": {
+  "src": "assets/audio/maintenance-amali-2.mp3",
+  "mins": 23
+ },
+ "maintenance:amali:3": {
+  "src": "assets/audio/maintenance-amali-3.mp3",
+  "mins": 49
+ },
+ "maintenance:amali:4": {
+  "src": "assets/audio/maintenance-amali-4.mp3",
+  "mins": 18
+ },
+ "maintenance:amali:5": {
+  "src": "assets/audio/maintenance-amali-5.mp3",
+  "mins": 17
+ },
+ "maintenance:amali:6": {
+  "src": "assets/audio/maintenance-amali-6.mp3",
+  "mins": 9
+ },
+ "maintenance:amali:7": {
+  "src": "assets/audio/maintenance-amali-7.mp3",
+  "mins": 18
+ },
+ "maintenance:amali:8": {
+  "src": "assets/audio/maintenance-amali-8.mp3",
+  "mins": 20
+ },
+ "maintenance:amali:9": {
+  "src": "assets/audio/maintenance-amali-9.mp3",
+  "mins": 25
+ },
+ "maintenance:nazari:1": {
+  "src": "assets/audio/maintenance-nazari-1.mp3",
+  "mins": 31
+ },
+ "maintenance:nazari:2": {
+  "src": "assets/audio/maintenance-nazari-2.mp3",
+  "mins": 41
+ },
+ "maintenance:nazari:3": {
+  "src": "assets/audio/maintenance-nazari-3.mp3",
+  "mins": 25
+ },
+ "maintenance:nazari:4": {
+  "src": "assets/audio/maintenance-nazari-4.mp3",
+  "mins": 28
+ },
+ "maintenance:nazari:5": {
+  "src": "assets/audio/maintenance-nazari-5.mp3",
+  "mins": 18
+ },
+ "maintenance:nazari:6": {
+  "src": "assets/audio/maintenance-nazari-6.mp3",
+  "mins": 13
+ },
+ "maintenance:nazari:7": {
+  "src": "assets/audio/maintenance-nazari-7.mp3",
+  "mins": 9
+ },
+ "maintenance:nazari:8": {
+  "src": "assets/audio/maintenance-nazari-8.mp3",
+  "mins": 8
+ },
+ "maintenance:nazari:9": {
+  "src": "assets/audio/maintenance-nazari-9.mp3",
+  "mins": 13
+ },
+ "ris:nazari:1": {
+  "src": "assets/audio/ris-nazari-1.mp3",
+  "mins": 6
+ },
+ "ris:nazari:2": {
+  "src": "assets/audio/ris-nazari-2.mp3",
+  "mins": 11
+ },
+ "ris:nazari:3": {
+  "src": "assets/audio/ris-nazari-3.mp3",
+  "mins": 6
+ },
+ "ris:nazari:4": {
+  "src": "assets/audio/ris-nazari-4.mp3",
+  "mins": 7
+ },
+ "ris:nazari:5": {
+  "src": "assets/audio/ris-nazari-5.mp3",
+  "mins": 25
+ },
+ "safety:amali:1": {
+  "src": "assets/audio/safety-amali-1.mp3",
+  "mins": 14
+ },
+ "safety:amali:2": {
+  "src": "assets/audio/safety-amali-2.mp3",
+  "mins": 19
+ },
+ "safety:amali:3": {
+  "src": "assets/audio/safety-amali-3.mp3",
+  "mins": 15
  }
 }
